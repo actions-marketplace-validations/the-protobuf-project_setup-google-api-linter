@@ -107,33 +107,12 @@ After any change under `src/`, run `bun run build` and commit the updated
 
 Dependabot opens the bump pull requests (`.github/dependabot.yml`: npm and
 GitHub Actions, weekly, with `@actions/*` and the dev dependencies grouped).
-The `Dependabot auto-merge` workflow
-(`.github/workflows/dependabot-auto-merge.yaml`) then lands the safe ones:
+Dependabot pull requests are not auto-merged: walle (the tpp-walle GitHub App)
+routes them to Infra & Devops, and a person merges once CI is green.
 
-- A bump to a bundled `@actions/*` dependency leaves the committed
-  `dist/index.js` stale, which the CI bundle check rejects. The workflow
-  rebuilds the bundle and pushes it to Dependabot's branch.
-- Patch and minor updates are approved and queued with GitHub's auto-merge, so
-  GitHub merges them once every required status check passes.
-- Major updates get a comment and are left for a human.
-
-This relies on two repository settings. Without them the workflow either errors
-or merges without waiting, so keep both in place:
-
-- **Allow auto-merge** must be enabled (Settings > General > Pull Requests).
-- **`main` must be protected with the CI jobs as required status checks**
-  (`Lint`, `Check action.yml`, `Typecheck`, `Test`, `Build & verify bundle`,
-  `Pull Google APIs and lint the example`, `Lint the example proto`).
-  Auto-merge waits only on required checks; with none configured, a queued pull
-  request merges immediately.
-
-Optionally add a `BUNDLE_PUSH_TOKEN` **Dependabot** secret (Settings > Secrets
-and variables > Dependabot) holding a fine-grained PAT or GitHub App token with
-content write access. Pushes made with the default `GITHUB_TOKEN` do not
-re-trigger workflows, so a rebuilt bundle would land on a head commit CI never
-runs against. With the secret, the push starts a fresh run that queues the
-merge; without it, the workflow fails with instructions to re-run the checks by
-hand.
+A bump to a bundled `@actions/*` dependency leaves the committed
+`dist/index.js` stale, which the CI bundle check rejects; rebuild the bundle
+(`bun run build`) and push it to Dependabot's branch before merging.
 
 ## Releasing
 

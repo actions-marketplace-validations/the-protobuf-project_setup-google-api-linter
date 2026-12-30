@@ -29,26 +29,9 @@ project and legal details.
 
 ## How it works
 
-```mermaid
-flowchart TD
-    A[Action starts] --> B[Parse and validate inputs]
-    B --> C{version is latest?}
-    C -- yes --> D[Resolve newest release with a build for this host]
-    C -- no --> E[Normalise the pinned version]
-    D --> F[Install api-linter and cache the binary]
-    E --> F
-    F --> G[Expand proto globs]
-    G --> H[Run api-linter with JSON output]
-    H --> I[Parse the report]
-    I --> J[Inline annotations]
-    I --> K[Job-summary table]
-    I --> L[Outputs: version, problem-count, results-path]
-    I --> M{output-path set?}
-    M -- yes --> N[Write the report file]
-    J & K & L & N --> O{problems and fail-on-error?}
-    O -- yes --> P[Fail the job]
-    O -- no --> Q[Succeed]
-```
+<p align="center">
+  <img src="docs/assets/how-it-works.svg" alt="The action parses its inputs, installs the pinned or newest api-linter, runs it on the expanded proto globs, reports the results three ways, and fails the job only when there are problems and fail-on-error is set." width="900">
+</p>
 
 ## Features
 
